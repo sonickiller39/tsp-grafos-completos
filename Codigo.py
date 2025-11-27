@@ -90,7 +90,7 @@ print(f"Costo heurístico: {costo_heur:.2f} km")
 gap = ((costo_heur - mejor_costo) / mejor_costo) * 100
 print(f"Diferencia porcentual (gap): {gap:.2f}%")
 
-# --- Función de ANIMACIÓN ---
+# --- Gráficos ---
 def animar_ruta(ruta, ciudades, titulo_base, info_extra, ruta_gif):
     coords = [(ciudades[i][1], ciudades[i][2]) for i in ruta]
     nombres = [ciudades[i][0] for i in ruta]
@@ -126,7 +126,7 @@ def animar_ruta(ruta, ciudades, titulo_base, info_extra, ruta_gif):
     plt.show()
 
 print("--" * 76)
-print("Gráficos (animaciones)")
+print("Gráficos")
 print("--" * 76)
 
 print("Animación principio a fin de la Ruta Óptima")
@@ -134,7 +134,7 @@ info_opt = f"Costo mínimo: {mejor_costo:.2f} km"
 animar_ruta(
     mejor_ruta,
     ciudades,
-    "Animación - Ruta Óptima Fuerza Bruta",
+    "Ruta Óptima Fuerza Bruta",
     info_opt,
     "animacion_optima.gif"
 )
@@ -144,7 +144,7 @@ info_heur = f"Costo heurístico: {costo_heur:.2f} km | Gap: {gap:.2f}%"
 animar_ruta(
     ruta_heur,
     ciudades,
-    "Animación - Ruta Heurística Vecino Más Cercano",
+    "Ruta Heurística Vecino Más Cercano",
     info_heur,
     "animacion_heuristico.gif"
 )
