@@ -15,7 +15,7 @@ ciudades = [
     ("Valdivia", -39.8232637, -73.2676982)
 ]
 
-n = len(ciudades) 
+n = len(ciudades)
 
 # --- Función para calcular distancia real (Haversine en km) ---
 def distancia_haversine(lat1, lon1, lat2, lon2):
@@ -39,23 +39,21 @@ for i in range(n):
 print("--" * 76)
 print("Algoritmo Exacto (Fuerza Bruta)")
 print("--" * 76)
-origen = 0 
-rutas = itertools.permutations([i for i in range(n) if i != origen])  # Todas las permutaciones posibles menos el origen
+origen = 0
+rutas = itertools.permutations([i for i in range(n) if i != origen])
 
-mejor_ruta = None  # Guarda la mejor ruta encontrada
-mejor_costo = float('inf')  # Inicializa mejor costo muy alto para comenzar
+mejor_ruta = None
+mejor_costo = float('inf')
 
 for ruta in rutas:
-    ciclo = (origen,) + ruta + (origen,)  # ciclo: origen -> ... -> origen
+    ciclo = (origen,) + ruta + (origen,)
     costo = 0
     for k in range(len(ciclo)-1):
-        # Suma distancias de cada salto de la ruta
         costo += distancias[ciclo[k]][ciclo[k+1]]
     if costo < mejor_costo:
         mejor_costo = costo
-        mejor_ruta = ciclo  # Actualiza si es mejor
+        mejor_ruta = ciclo
 
-# Se muestra la mejor ruta y su costo
 print("Ruta óptima (índices):", mejor_ruta)
 print("Ruta óptima (nombres):", [ciudades[i][0] for i in mejor_ruta])
 print(f"Costo mínimo: {mejor_costo:.2f} km")
@@ -64,14 +62,13 @@ print(f"Costo mínimo: {mejor_costo:.2f} km")
 print("--" * 76)
 print("Algoritmo Heurístico (Vecino Más Cercano)")
 print("--" * 76)
-visitados = [origen]         # Guarda los índices de los visitados
-actual = origen              # Ciudad actual (comienza en origen)
-ruta_heur = [origen]         # Ruta heurística que se va formando
+visitados = [origen]
+actual = origen
+ruta_heur = [origen]
 
 while len(visitados) < n:
     menor_dist = float('inf')
     siguiente = None
-    # Analiza todos los NO visitados y elige el más cercano al actual
     for j in range(n):
         if j not in visitados and distancias[actual][j] < menor_dist:
             menor_dist = distancias[actual][j]
@@ -80,47 +77,74 @@ while len(visitados) < n:
     ruta_heur.append(siguiente)
     actual = siguiente
 
-ruta_heur.append(origen)  # Regresa al punto de origen
+ruta_heur.append(origen)
 costo_heur = 0
 for k in range(len(ruta_heur)-1):
     costo_heur += distancias[ruta_heur[k]][ruta_heur[k+1]]
 
-# Se muestra la ruta heurística y su costo
 print("Ruta heurística (índices):", ruta_heur)
 print("Ruta heurística (nombres):", [ciudades[i][0] for i in ruta_heur])
 print(f"Costo heurístico: {costo_heur:.2f} km")
 
-# --- Gap porcentual entre heurístico y óptimo ---
+# --- Gap porcentual ---
 gap = ((costo_heur - mejor_costo) / mejor_costo) * 100
 print(f"Diferencia porcentual (gap): {gap:.2f}%")
 
-def animar_ruta(ruta, ciudades, titulo="Animación Ruta", ruta_gif='animacion_ruta.gif'):
+# --- Función de ANIMACIÓN ---
+def animar_ruta(ruta, ciudades, titulo_base, info_extra, ruta_gif):
     coords = [(ciudades[i][1], ciudades[i][2]) for i in ruta]
     nombres = [ciudades[i][0] for i in ruta]
     lats = [lat for lat, lon in coords]
     lons = [lon for lat, lon in coords]
+
     fig, ax = plt.subplots(figsize=(8,6))
+
     def update(frame):
         ax.clear()
         ax.plot(lats[:frame+1], lons[:frame+1], 'b-o', label='Recorrido')
+
+        # Puntos + nombres hasta el frame actual
         for k in range(frame+1):
             ax.text(lats[k], lons[k], f"{nombres[k]}", fontsize=10, ha='right')
             ax.plot(lats[k], lons[k], 'ro')
-        ax.set_title(titulo)
+
+        # Marcar ciudad de origen (primer punto de la ruta) con estrella
+        ax.plot(lats[0], lons[0], marker='*', markersize=15,
+                color='gold', markeredgecolor='black', label='Ciudad de origen')
+
+        ax.set_title(f"{titulo_base}\n{info_extra}")
         ax.set_xlabel("Latitud")
         ax.set_ylabel("Longitud")
         ax.grid(True)
         ax.legend()
         ax.set_xlim(min(lats) - 0.1, max(lats) + 0.1)
         ax.set_ylim(min(lons) - 0.1, max(lons) + 0.1)
+
     anim = FuncAnimation(fig, update, frames=len(ruta), interval=700, repeat=False)
     anim.save(ruta_gif, writer=PillowWriter(fps=2))
     print(f"Animación guardada en {ruta_gif}")
     plt.show()
+
 print("--" * 76)
-print("Gráficos")
+print("Gráficos (animaciones)")
 print("--" * 76)
+
 print("Animación principio a fin de la Ruta Óptima")
-animar_ruta(mejor_ruta, ciudades, "Animación - Ruta Óptima Fuerza Bruta", "animacion_optima.gif")
+info_opt = f"Costo mínimo: {mejor_costo:.2f} km"
+animar_ruta(
+    mejor_ruta,
+    ciudades,
+    "Animación - Ruta Óptima Fuerza Bruta",
+    info_opt,
+    "animacion_optima.gif"
+)
+
 print("Animación principio a fin de la Ruta Heurística")
-animar_ruta(ruta_heur, ciudades, "Animación - Ruta Heurística Vecino Más Cercano", "animacion_heuristico.gif")
+info_heur = f"Costo heurístico: {costo_heur:.2f} km | Gap: {gap:.2f}%"
+animar_ruta(
+    ruta_heur,
+    ciudades,
+    "Animación - Ruta Heurística Vecino Más Cercano",
+    info_heur,
+    "animacion_heuristico.gif"
+)
